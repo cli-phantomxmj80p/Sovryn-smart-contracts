@@ -7,7 +7,7 @@ from brownie.network.state import _add_contract
 import shared
 import json
 
-with open('./scripts/swap_test.json') as config_file:
+with open('./scripts/swapTest/swap_test.json') as config_file:
   data = json.load(config_file)
 
 def main():
