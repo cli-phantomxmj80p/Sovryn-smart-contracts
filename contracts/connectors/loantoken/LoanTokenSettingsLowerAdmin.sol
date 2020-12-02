@@ -31,6 +31,25 @@ contract LoanTokenSettingsLowerAdmin is AdvancedTokenStorage {
         _;
     }
 
+    //@todo add check for double init, idk but init usually can be called only once.
+    function init(
+        address _loanTokenAddress,
+        string memory _name,
+        string memory _symbol,
+        address _admin)
+    public
+    onlyOwner
+    {
+        loanTokenAddress = _loanTokenAddress;
+
+        name = _name;
+        symbol = _symbol;
+        decimals = IERC20(loanTokenAddress).decimals();
+        admin = _admin;
+
+        initialPrice = 10**18; // starting price of 1
+    }
+
     function()
         external
     {
