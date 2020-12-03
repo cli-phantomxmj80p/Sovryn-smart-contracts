@@ -7,7 +7,7 @@ from brownie.network.state import _add_contract
 import shared
 import json
 
-with open('./scripts/swap_test.json') as config_file:
+with open('./scripts/swapTest/swap_test.json') as config_file:
   data = json.load(config_file)
 
 def main():
@@ -77,8 +77,7 @@ def margin_pool_setup():
         0 ## fixedLoanTerm -> will be overwritten
     ]
     params.append(setup)
-    calldata = loan_token_settings.setupLoanParams.encode_input(params, False)
-    tx = loan_token.updateSettings(loan_token_settings.address, calldata)
+    tx = loan_token.setupLoanParams(params, False)
 
     print(tx.info())
 
