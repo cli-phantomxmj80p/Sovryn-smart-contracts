@@ -6,7 +6,6 @@ build/
 reports/
 node_modules/
 ignore/
-.*
 !.gitignore
 !.gitattributes
 !.solhint.json
@@ -17,3 +16,4 @@ ignore
 package-lock.json
 *_ignore_*
 *_joined_*
+.vscode
