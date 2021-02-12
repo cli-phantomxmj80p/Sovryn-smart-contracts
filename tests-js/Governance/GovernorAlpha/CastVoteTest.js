@@ -5,6 +5,9 @@ const { address, etherMantissa, etherUnsigned, encodeParameters, mineBlock, unlo
 const EIP712 = require("../../Utils/EIP712");
 const BigNumber = require("bignumber.js");
 
+const { getAccountsPrivateKeys, getAccountsPrivateKeysBuffer } = require("../../Utils/hardhat_utils");
+const { bufferToHex, privateToAddress, toChecksumAddress } = require("ethereumjs-util");
+
 const GovernorAlpha = artifacts.require("GovernorAlphaMockup");
 const StakingLogic = artifacts.require("Staking");
 const StakingProxy = artifacts.require("StakingProxy");
@@ -25,10 +28,13 @@ async function enfranchise(token, comp, actor, amount) {
 
 contract("governorAlpha#castVote/2", (accounts) => {
 	let token, staking, gov, root, a1;
+	let pkbA1, currentChainId;
 	let targets, values, signatures, callDatas, proposalId;
 
 	before(async () => {
 		[root, a1, ...accounts] = accounts;
+		[pkbRoot, pkbA1, ...pkbAccounts] = getAccountsPrivateKeysBuffer();
+		currentChainId = (await ethers.provider.getNetwork()).chainId;
 		let blockTimestamp = etherUnsigned(100);
 		await setTime(blockTimestamp.toNumber());
 		token = await TestToken.new("TestToken", "TST", 18, TOTAL_SUPPLY);
@@ -113,7 +119,7 @@ contract("governorAlpha#castVote/2", (accounts) => {
 		describe("castVoteBySig", () => {
 			const Domain = (gov) => ({
 				name: "Sovryn Governor Alpha",
-				chainId: 1, // await web3.eth.net.getId(); See: https://github.com/trufflesuite/ganache-core/issues/515
+				chainId: currentChainId, //31337 - Hardhat, //1 - Mainnet, // await web3.eth.net.getId(); See: https://github.com/trufflesuite/ganache-core/issues/515
 				verifyingContract: gov.address,
 			});
 			const Types = {
@@ -143,7 +149,8 @@ contract("governorAlpha#castVote/2", (accounts) => {
 						support: true,
 					},
 					Types,
-					unlockedAccount(a1).secretKey
+					pkbA1
+					//unlockedAccount(a1).secretKey - this doesn't work with Hardhat
 				);
 
 				let beforeFors = (await gov.proposals.call(proposalId)).forVotes;
