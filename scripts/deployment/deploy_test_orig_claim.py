@@ -54,7 +54,22 @@ def main():
 
     #vestingRegistry = Contract.from_abi("VestingRegistry", address=contracts['VestingRegistry'], abi=VestingRegistry.abi, owner=acct)
 
-    staking = Contract.from_abi("Staking", address=contracts['Staking'], abi=Staking.abi, owner=acct)
+    # need to be owner to transfer or mint
+    sov = Contract.from_abi("SOV", address=contracts['SOV'], abi=SOV.abi, owner=acct)
+
+    #deploy the staking contracts
+    stakingLogic = acct.deploy(Staking)
+    staking = acct.deploy(StakingProxy, contracts['SOV'])
+    staking.setImplementation(stakingLogic.address)
+    staking = Contract.from_abi("Staking", address=staking.address, abi=Staking.abi, owner=acct)
+
+     #deploy fee sharing contract
+    feeSharing = acct.deploy(FeeSharingProxy, contracts["sovrynProtocol"], staking.address)
+
+    # set fee sharing
+    staking.setFeeSharing(feeSharing.address)
+
+    #staking = Contract.from_abi("Staking", address=contracts['Staking'], abi=Staking.abi, owner=acct)
     feeSharingAddress = staking.feeSharing()
 
     #this is one-time vesting registry for origin sales investors claim exclusively
@@ -63,7 +78,7 @@ def main():
     vestingLogic = acct.deploy(VestingLogic)
     vestingFactory = acct.deploy(VestingFactory, vestingLogic.address)
     PRICE_SATS = 2500
-    vestingRegistry = acct.deploy(VestingRegistry, vestingFactory.address, contracts['SOV'], [contracts["CSOV1"], contracts["CSOV2"]], PRICE_SATS, contracts["Staking"], feeSharingAddress, teamVestingOwner)
+    vestingRegistry = acct.deploy(VestingRegistry, vestingFactory.address, contracts['SOV'], [contracts["CSOV1"], contracts["CSOV2"]], PRICE_SATS, staking.address, feeSharingAddress, teamVestingOwner)
     vestingFactory.transferOwnership(vestingRegistry.address)
 
     # this address got 400 too much
@@ -76,9 +91,6 @@ def main():
     claimContract = acct.deploy(OriginInvestorsClaim, vestingRegistry.address)
 
     vestingRegistry.addAdmin(claimContract.address)
-    
-    # need to be owner to transfer or mint
-    sov = Contract.from_abi("SOV", address=contracts['SOV'], abi=SOV.abi, owner=acct)
 
     print('sov.balanceOf(acct)', sov.balanceOf(acct))
     print('sov.totalSupply(): ', sov.totalSupply())
@@ -94,7 +106,7 @@ def main():
     print('sov.balanceOf(claimContract.address): ', sov.balanceOf(claimContract.address))
 
 
-    claimContract.setInvestorsAmountsList(['0x88530bbfC00A149A51D6D72F7FA54c97C5ff363C', '0x2bD2201bfe156a71EB0d02837172FFc237218505', '0x7BE508451Cd748Ba55dcBE75c8067f9420909b49',
+    claimContract.appendInvestorsAmountsList(['0x88530bbfC00A149A51D6D72F7FA54c97C5ff363C', '0x2bD2201bfe156a71EB0d02837172FFc237218505', '0x7BE508451Cd748Ba55dcBE75c8067f9420909b49',
 '0x96b6e7DC48066655E0388a1b6351e6719eDB7d52',
 '0x6Df0d206431905C8D262DDB56c7928a8e4C4c040','0xA987a709f4A93eC25738FeC0F8d6189260459ed7'],[1500 * 10 ** 18, 5000 * 10 ** 18, 1000 * 10 ** 18, 500 * 10 ** 18, 2000 * 10 ** 18, 7000 * 10 ** 18])
 
