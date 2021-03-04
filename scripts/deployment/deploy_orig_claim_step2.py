@@ -55,7 +55,9 @@ def main():
         "OriginInvestorsClaim", address=originInvestorsClaimAddress, abi=originInvestorsClaimAddress.abi, owner=acct)
 
     global rowNumber, chunksSize
-    with open('./scripts/deployment/origin_claim_list.csv', 'r') as file:
+    state = "nice" if is_nice else "not nice"
+    dataFile = './scripts/deployment/origin_claim_list.csv' if thisNetwork == 'rsk-mainnet' else './scripts/deployment/origin_claim_test_list_3238.csv'
+    with open(datafile, 'r') as file:
         # reader = csv.reader(file)
         reader = csv.DictReader(file)
         rowNumber = 0
