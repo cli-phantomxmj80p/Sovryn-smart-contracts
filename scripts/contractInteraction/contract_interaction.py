@@ -356,6 +356,8 @@ def rollover(loanId):
     print(tx.info())
     
 def replaceLoanClosings():
+    print("replacing loan openings")
+    loanClosings = acct.deploy(LoanClosings)
     sovryn = Contract.from_abi("sovryn", address=contracts['sovrynProtocol'], abi=interface.ISovrynBrownie.abi, owner=acct)
     data = sovryn.replaceContract.encode_input(loanClosings.address)
     multisig = Contract.from_abi("MultiSig", address=contracts['multisig'], abi=MultiSigWallet.abi, owner=acct)
